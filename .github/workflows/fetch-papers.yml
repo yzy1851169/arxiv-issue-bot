@@ -20,10 +20,10 @@ jobs:
       - name: Fetch papers and create issues
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ARXIV_USER_AGENT: "Mozilla/5.0 (Windows NT 10.0; Win64; x64） AppleWebKit/537.36"
-        run: 
-          uv sync;
-          uv run python -m src.main --delay 2 --retry 3 --timeout 10
+          ARXIV_USER_AGENT: "arxiv-issue-bot/1.0 (https://github.com/yzy1851169/arxiv-issue-bot)"
+        run: |
+          uv sync
+          uv run python -m src.main
 
       - name: Upload paper diffs
         if: always()
