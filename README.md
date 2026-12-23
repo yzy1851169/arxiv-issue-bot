@@ -50,6 +50,16 @@ label_prefix: "arxiv"
 include_cross_listed: true
 ```
 
+`category_keywords` (optional) adds keywords that only apply to papers belonging to specific arXiv categories, e.g. only match bare `GPU` for `cs.AR` / `cs.PF` papers:
+
+```yaml
+category_keywords:
+  cs.AR:
+    - "GPU"
+  cs.PF:
+    - "GPU"
+```
+
 ## How deduplication works
 
 - Each issue title contains the arXiv ID: `[2401.12345v1] Paper Title`

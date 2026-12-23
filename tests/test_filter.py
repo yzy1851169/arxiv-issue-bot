@@ -2,7 +2,12 @@ from src.fetcher import Paper
 from src.filter import filter_papers
 
 
-def _make_paper(title: str = "Test", abstract: str = "Nothing") -> Paper:
+def _make_paper(
+    title: str = "Test",
+    abstract: str = "Nothing",
+    categories: list[str] | None = None,
+) -> Paper:
+    categories = categories or ["cs.AI"]
     return Paper(
         source_id="2401.00001v1",
         title=title,
@@ -10,8 +15,8 @@ def _make_paper(title: str = "Test", abstract: str = "Nothing") -> Paper:
         abstract=abstract,
         url="https://arxiv.org/abs/2401.00001v1",
         pdf_url="https://arxiv.org/pdf/2401.00001v1",
-        categories=["cs.AI"],
-        primary_category="cs.AI",
+        categories=categories,
+        primary_category=categories[0],
         published="2024-01-01",
     )
 
@@ -52,3 +57,27 @@ def test_multiple_keywords_any_match():
     p3 = _make_paper(title="Graph neural network")
     result = filter_papers([p1, p2, p3], ["transformer", "reinforcement"])
     assert len(result) == 2
+
+
+def test_category_keyword_matches_paper_in_category():
+    p = _make_paper(title="A GPU simulator", categories=["cs.AR"])
+    result = filter_papers([p], [], {"cs.AR": ["GPU"]})
+    assert len(result) == 1
+
+
+def test_category_keyword_ignored_for_other_categories():
+    p = _make_paper(abstract="Runs on CPUs and GPUs.", categories=["cs.CE"])
+    result = filter_papers([p], [], {"cs.AR": ["GPU"], "cs.PF": ["GPU"]})
+    assert result == []
+
+
+def test_category_keyword_matches_cross_listed_category():
+    p = _make_paper(title="GPU work", categories=["cs.DC", "cs.AR"])
+    result = filter_papers([p], [], {"cs.AR": ["GPU"]})
+    assert len(result) == 1
+
+
+def test_global_keyword_still_matches_with_category_keywords():
+    p = _make_paper(title="Transformer model", categories=["cs.AI"])
+    result = filter_papers([p], ["transformer"], {"cs.AR": ["GPU"]})
+    assert len(result) == 1

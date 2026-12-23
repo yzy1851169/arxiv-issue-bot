@@ -71,7 +71,9 @@ def main() -> None:
         f"across {len(config.categories)} categories"
     )
 
-    filtered = filter_papers(list(all_papers.values()), config.keywords)
+    filtered = filter_papers(
+        list(all_papers.values()), config.keywords, config.category_keywords
+    )
     if backfill_base_ids:
         matched_ids = {normalize_arxiv_id(p.source_id) for p in filtered}
         filtered.extend(

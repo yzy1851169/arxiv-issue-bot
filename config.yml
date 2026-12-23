@@ -44,7 +44,6 @@ keywords:
 
   # ===== A. GPU Architecture & Microarchitecture =====
 
-  - "GPU"
   - "GPU architecture"
   - "GPU microarchitecture"
   - "GPU memory system"
@@ -201,3 +200,17 @@ label_prefix: "arxiv"
 
 # Include papers cross-listed in monitored categories
 include_cross_listed: true
+
+
+# ------------------------------------------------------------
+# 4. Per-category extra keywords
+# ------------------------------------------------------------
+
+# Keywords that only apply to papers in the listed arXiv categories.
+# A paper is included if its title/abstract matches ANY global keyword
+# above OR any extra keyword of a category it belongs to.
+category_keywords:
+  cs.AR:
+    - "GPU"
+  cs.PF:
+    - "GPU"
