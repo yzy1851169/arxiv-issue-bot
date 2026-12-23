@@ -51,6 +51,29 @@ def test_arxiv_fetcher_empty_results(mock_client_cls):
     assert papers == []
 
 
+@patch("src.fetcher.arxiv.Client")
+def test_arxiv_fetcher_fetch_by_ids(mock_client_cls):
+    mock_client = MagicMock()
+    mock_client_cls.return_value = mock_client
+    mock_client.results.return_value = [_mock_arxiv_result()]
+
+    fetcher = ArxivFetcher()
+    papers = fetcher.fetch_by_ids(["2401.12345", "2401.12346"])
+
+    assert len(papers) == 1
+    assert papers[0].source_id == "2401.12345v1"
+    search = mock_client.results.call_args[0][0]
+    assert search.id_list == ["2401.12345", "2401.12346"]
+
+
+@patch("src.fetcher.arxiv.Client")
+def test_arxiv_fetcher_fetch_by_ids_empty(mock_client_cls):
+    fetcher = ArxivFetcher()
+
+    assert fetcher.fetch_by_ids([]) == []
+    mock_client_cls.return_value.results.assert_not_called()
+
+
 @patch("src.fetcher.requests.get")
 @patch("src.fetcher.arxiv.Client")
 def test_arxiv_fetcher_falls_back_to_rss_on_403(mock_client_cls, mock_get):

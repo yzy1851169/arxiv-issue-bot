@@ -44,6 +44,7 @@ keywords:
 
   # ===== A. GPU Architecture & Microarchitecture =====
 
+  - "GPU"
   - "GPU architecture"
   - "GPU microarchitecture"
   - "GPU memory system"
@@ -82,7 +83,9 @@ keywords:
   # ===== B. GPU Performance & Simulation =====
 
   - "GPU simulation"
+  - "GPU simulator"
   - "cycle-level simulation"
+  - "cycle-level simulator"
   - "trace-driven simulation"
   - "performance modeling"
   - "performance characterization"

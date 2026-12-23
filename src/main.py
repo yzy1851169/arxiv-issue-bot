@@ -29,6 +29,10 @@ def _get_actions_run_url() -> str | None:
     return None
 
 
+def parse_backfill_ids(raw: str) -> list[str]:
+    return [part.strip() for part in raw.replace("\n", ",").split(",") if part.strip()]
+
+
 def main() -> None:
     config = load_config()
     fetcher = ArxivFetcher()
@@ -48,12 +52,33 @@ def main() -> None:
             ):
                 all_papers[base_id] = p
 
+    backfill_ids = parse_backfill_ids(os.environ.get("BACKFILL_ARXIV_IDS", ""))
+    backfill_base_ids: set[str] = set()
+    if backfill_ids:
+        backfill_papers = fetcher.fetch_by_ids(backfill_ids)
+        print(f"Backfill: fetched {len(backfill_papers)}/{len(backfill_ids)} papers")
+        for p in backfill_papers:
+            base_id = normalize_arxiv_id(p.source_id)
+            backfill_base_ids.add(base_id)
+            prev = all_papers.get(base_id)
+            if prev is None or parse_arxiv_version(p.source_id) > parse_arxiv_version(
+                prev.source_id
+            ):
+                all_papers[base_id] = p
+
     print(
         f"Fetched {len(all_papers)} unique papers "
         f"across {len(config.categories)} categories"
     )
 
     filtered = filter_papers(list(all_papers.values()), config.keywords)
+    if backfill_base_ids:
+        matched_ids = {normalize_arxiv_id(p.source_id) for p in filtered}
+        filtered.extend(
+            p
+            for base_id, p in all_papers.items()
+            if base_id in backfill_base_ids and base_id not in matched_ids
+        )
     print(f"After keyword filtering: {len(filtered)} papers")
 
     existing_issues = fetch_existing_issues() if filtered else {}

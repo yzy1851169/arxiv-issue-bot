@@ -88,6 +88,30 @@ def _parse_rss_entry(entry: dict, fallback_category: str) -> Paper | None:
     )
 
 
+def _parse_arxiv_result(result) -> Paper:
+    updated_dt = getattr(result, "updated", None)
+    updated_str = (
+        updated_dt.strftime("%Y-%m-%d")
+        if hasattr(updated_dt, "strftime")
+        else ""
+    )
+    raw_comment = getattr(result, "comment", None)
+    comment_str = raw_comment if isinstance(raw_comment, str) else None
+    return Paper(
+        source_id=result.get_short_id(),
+        title=result.title,
+        authors=[a.name for a in result.authors],
+        abstract=result.summary,
+        url=result.entry_id,
+        pdf_url=result.pdf_url,
+        categories=result.categories,
+        primary_category=result.primary_category,
+        published=result.published.strftime("%Y-%m-%d"),
+        updated=updated_str,
+        comment=comment_str,
+    )
+
+
 class ArxivFetcher(PaperFetcher):
     def __init__(self) -> None:
         self.user_agent = _get_user_agent()
@@ -115,29 +139,7 @@ class ArxivFetcher(PaperFetcher):
         papers: list[Paper] = []
         try:
             for result in self.client.results(search):
-                updated_dt = getattr(result, "updated", None)
-                updated_str = (
-                    updated_dt.strftime("%Y-%m-%d")
-                    if hasattr(updated_dt, "strftime")
-                    else ""
-                )
-                raw_comment = getattr(result, "comment", None)
-                comment_str = raw_comment if isinstance(raw_comment, str) else None
-                papers.append(
-                    Paper(
-                        source_id=result.get_short_id(),
-                        title=result.title,
-                        authors=[a.name for a in result.authors],
-                        abstract=result.summary,
-                        url=result.entry_id,
-                        pdf_url=result.pdf_url,
-                        categories=result.categories,
-                        primary_category=result.primary_category,
-                        published=result.published.strftime("%Y-%m-%d"),
-                        updated=updated_str,
-                        comment=comment_str,
-                    )
-                )
+                papers.append(_parse_arxiv_result(result))
             return papers
         except (arxiv.HTTPError, requests.RequestException) as exc:
             print(
@@ -146,3 +148,24 @@ class ArxivFetcher(PaperFetcher):
                 file=sys.stderr,
             )
             return self._fetch_via_rss(category, max_results)
+
+    def fetch_by_ids(self, arxiv_ids: list[str]) -> list[Paper]:
+        if not arxiv_ids:
+            return []
+        search = arxiv.Search(
+            query="",
+            id_list=arxiv_ids,
+            max_results=max(len(arxiv_ids), 10),
+        )
+        try:
+            return [
+                _parse_arxiv_result(result)
+                for result in self.client.results(search)
+            ]
+        except (arxiv.HTTPError, requests.RequestException) as exc:
+            print(
+                f"WARNING: arXiv API failed for id_list {arxiv_ids} ({exc}); "
+                f"skipping backfill",
+                file=sys.stderr,
+            )
+            return []

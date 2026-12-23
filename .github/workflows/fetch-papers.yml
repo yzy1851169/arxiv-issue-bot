@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 9 * * *"
   workflow_dispatch:
+    inputs:
+      backfill_arxiv_ids:
+        description: "Comma-separated arXiv IDs to force-create issues for (bypasses keyword filter)"
+        required: false
+        default: ""
 
 permissions:
   issues: write
@@ -21,6 +26,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARXIV_USER_AGENT: "arxiv-issue-bot/1.0 (https://github.com/yzy1851169/arxiv-issue-bot)"
+          BACKFILL_ARXIV_IDS: ${{ github.event.inputs.backfill_arxiv_ids || '' }}
         run: |
           uv sync
           uv run python -m src.main

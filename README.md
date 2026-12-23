@@ -15,6 +15,10 @@ A GitHub Actions workflow runs daily, queries the arXiv API for recent papers in
 
 You can also trigger it manually: **Actions** tab > **Fetch arXiv Papers** > **Run workflow**.
 
+To backfill specific papers that fell outside the fetch window or were missed by the keyword filter, run the workflow manually with `backfill_arxiv_ids` filled in (comma-separated arXiv IDs, e.g. `2612.17039`). Backfilled papers bypass the keyword filter and still go through deduplication.
+
+Locally, the same is possible via `BACKFILL_ARXIV_IDS=2612.17039 uv run python -m src.main`.
+
 ## Configuration
 
 Edit `config.yml`:
